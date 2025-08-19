@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Torre GIGA - Reserva de Turnos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 0.375rem;
+            padding: 0.75rem 1.25rem;
+            margin: 1rem 0;
+        }
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 0.375rem;
+            padding: 0.75rem 1.25rem;
+            margin: 1rem 0;
+        }
+        .disabled-user {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div id="app" class="container mx-auto px-4 py-8">
+        <!-- Página de bienvenida -->
+        <div id="welcomePage" class="text-center fade-in">
+            <div class="bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">Portal Torre GIGA</h1>
+                    <p class="text-gray-600">Bienvenido al sistema de reservas</p>
+                </div>
+                <div class="mx-auto mb-6 flex items-center justify-center">
+                    <link rel="stylesheet" href="style.css">
+                    <img src="InicioPTG.jpg" class="InicioPTG-01" alt="">                   
+                </div>
+                <p class="text-gray-700 mb-6">Para acceder al sistema de reservas, por favor inicie sesión con sus credenciales.</p>
+                <div class="space-y-3 mb-6">
+                    <button onclick="showLoginPage()" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Iniciar Sesión
+                    </button>
+                    <button onclick="showAdminLogin()" class="w-full bg-gradient-to-r from-red-500 to-pink-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-red-600 hover:to-pink-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Acceso Administrador
+                    </button>
+                </div>
+                <div class="text-xs text-gray-500">
+                    <p>Usuarios: número de departamento</p>
+                    <p>Contraseñas: según tabla de asignación</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página de login -->
+        <div id="loginPage" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto slide-in">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Iniciar Sesión</h2>
+                    <button onclick="showWelcomePage()" class="text-gray-500 hover:text-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <form id="loginForm" onsubmit="login(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="depto">Número de Departamento</label>
+                        <input type="text" id="depto" name="depto" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold py-3 px-4 rounded-lg hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Acceder
+                    </button>
+                </form>
+                <div id="loginError" class="mt-4 text-red-500 text-sm hidden"></div>
+            </div>
+        </div>
+
+        <!-- Página de login de administrador -->
+        <div id="adminLoginPage" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto slide-in">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Acceso Administrador</h2>
+                    <button onclick="showWelcomePage()" class="text-gray-500 hover:text-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <form id="adminLoginForm" onsubmit="adminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="adminUser">Usuario</label>
+                        <input type="text" id="adminUser" name="adminUser" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="adminPassword">Contraseña</label>
+                        <input type="password" id="adminPassword" name="adminPassword" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-red-500 to-pink-600 text-white font-semibold py-3 px-4 rounded-lg hover:from-red-600 hover:to-pink-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Acceder como Administrador
+                    </button>
+                </form>
+                <div id="adminLoginError" class="mt-4 text-red-500 text-sm hidden"></div>
+            </div>
+        </div>
+
+        <!-- Página principal del usuario -->
+        <div id="userDashboard" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-6 slide-in">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Bienvenido, <span id="userName"></span></h2>
+                        <p class="text-gray-600">Departamento <span id="userDept"></span></p>
+                    </div>
+                    <button onclick="logout()" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition-colors duration-300">
+                        Cerrar Sesión
+                    </button>
+                </div>
+
+                <!-- Pestañas de navegación -->
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="flex space-x-8">
+                        <button id="sumTab" onclick="showSection('sum')" class="py-3 px-1 border-b-2 border-blue-500 text-blue-600 font-medium">Reservar SUM</button>
+                        <button id="laundryTab" onclick="showSection('laundry')" class="py-3 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium">Reservar Laundry</button>
+                        <button id="reservationsTab" onclick="showSection('reservations')" class="py-3 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium">Mis Reservas</button>
+                    </nav>
+                </div>
+
+                <!-- Sección SUM -->
+                <div id="sumSection" class="space-y-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Reserva de Salón de Usos Múltiples (SUM)</h3>
+                    <div id="sumMessage" class="hidden"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Seleccionar Fecha</label>
+                            <input type="date" id="sumDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="validateSUMDate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Franja Horaria</label>
+                            <select id="sumTime" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="checkSUMAvailability()">
+                                <option value="">Seleccionar horario</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="grill" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500">
+                        <label for="grill" class="ml-2 text-gray-700">¿Desea utilizar la parrilla?</label>
+                    </div>
+                    <div class="border border-gray-300 rounded-lg p-4 mt-4">
+                        <div class="flex items-start">
+                            <input type="checkbox" id="sumTerms" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500 mt-1">
+                            <label for="sumTerms" class="ml-2 text-sm text-gray-700">
+                                Al momento de ingresar al SUM debe verificar su estado actual y el inventario entregado. 
+                                Me comprometo a devolverlo con el mismo criterio de limpieza, orden e inventario completo, 
+                                en caso de rotura o faltantes informaré oportunamente.
+                            </label>
+                        </div>
+                    </div>
+                    <button onclick="reserveSUM()" class="bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Reservar SUM
+                    </button>
+                </div>
+
+                <!-- Sección Laundry -->
+                <div id="laundrySection" class="hidden space-y-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Reserva de Laundry</h3>
+                    <div id="laundryMessage" class="hidden"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Seleccionar Fecha</label>
+                            <input type="date" id="laundryDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" min="" onchange="checkLaundryAvailability()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Hora de Inicio</label>
+                            <select id="laundryTime" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="checkLaundryAvailability()">
+                                <option value="">Seleccionar hora</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <input type="radio" id="washer" name="laundryMachine" value="washer" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500" onchange="checkLaundryAvailability()">
+                            <label for="washer" class="ml-2 text-gray-700">Lavadora</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="dryer" name="laundryMachine" value="dryer" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500" onchange="checkLaundryAvailability()">
+                            <label for="dryer" class="ml-2 text-gray-700">Secadora</label>
+                        </div>
+                    </div>
+                    <button onclick="reserveLaundry()" class="bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Reservar Máquina
+                    </button>
+                </div>
+
+                <!-- Sección de Reservas -->
+                <div id="reservationsSection" class="hidden space-y-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Mis Reservas</h3>
+                    <div id="reservationsList" class="space-y-4">
+                        <!-- Las reservas se cargarán aquí dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página de administrador -->
+        <div id="adminDashboard" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-6 slide-in">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Panel de Administración</h2>
+                    <button onclick="logout()" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition-colors duration-300">
+                        Cerrar Sesión
+                    </button>
+                </div>
+
+                <!-- Pestañas de administración -->
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="flex space-x-8">
+                        <button id="adminReservationsTab" onclick="showAdminSection('reservations')" class="py-3 px-1 border-b-2 border-blue-500 text-blue-600 font-medium">Reservas</button>
+                        <button id="adminUsersTab" onclick="showAdminSection('users')" class="py-3 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium">Usuarios</button>
+                    </nav>
+                </div>
+
+                <!-- Sección de Reservas del Administrador -->
+                <div id="adminReservationsSection" class="space-y-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Reservas del Mes</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Mes</label>
+                            <select id="adminMonth" onchange="loadAdminReservations()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="0">Enero</option>
+                                <option value="1">Febrero</option>
+                                <option value="2">Marzo</option>
+                                <option value="3">Abril</option>
+                                <option value="4">Mayo</option>
+                                <option value="5">Junio</option>
+                                <option value="6">Julio</option>
+                                <option value="7">Agosto</option>
+                                <option value="8">Septiembre</option>
+                                <option value="9">Octubre</option>
+                                <option value="10">Noviembre</option>
+                                <option value="11">Diciembre</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Año</label>
+                            <select id="adminYear" onchange="loadAdminReservations()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <!-- Se llenará dinámicamente -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Reserva</label>
+                            <select id="reservationType" onchange="loadAdminReservations()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="all">Todas</option>
+                                <option value="sum">SUM</option>
+                                <option value="laundry">Laundry</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="adminReservationsList" class="space-y-4">
+                        <!-- Las reservas se cargarán aquí dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Sección de Usuarios del Administrador -->
+                <div id="adminUsersSection" class="hidden space-y-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Gestión de Usuarios</h3>
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-lg font-medium text-gray-700">Lista de Usuarios</h4>
+                        <button onclick="showAddUserForm()" class="bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors duration-300">
+                            + Nuevo Usuario
+                        </button>
+                    </div>
+                    <div id="usersList" class="space-y-3">
+                        <!-- Los usuarios se cargarán aquí dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario para agregar usuario (solo admin) -->
+        <div id="addUserForm" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-md mx-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Nuevo Usuario</h3>
+                    <button onclick="hideAddUserForm()" class="text-gray-500 hover:text-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <form id="newUserForm" onsubmit="addUser(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="newDepto">Número de Departamento</label>
+                        <input type="text" id="newDepto" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="newCelular">Número de Celular</label>
+                        <input type="tel" id="newCelular" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="newPassword">Contraseña</label>
+                        <input type="password" id="newPassword" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="newName">Nombre</label>
+                        <input type="text" id="newName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button type="submit" class="flex-1 bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600 transition-colors duration-300">
+                            Guardar
+                        </button>
+                        <button type="button" onclick="hideAddUserForm()" class="flex-1 bg-gray-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-600 transition-colors duration-300">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de usuarios y reservas
+        let users = [];
+        let reservations = [];
+
+        // Inicializar usuarios con las credenciales proporcionadas
+        function initializeUsers() {
+            const deptos = [
+                "3A", "3B", "3C", "3D", "3E", "3F", "3G",
+                "4A", "4B", "4C", "4D", "4E", "4F", "4G",
+                "5A", "5B", "5C", "5D", "5E", "5F", "5G",
+                "6A", "6B", "6C", "6D", "6E", "6F", "6G",
+                "7A", "7B", "7C", "7D", "7E", "7F", "7G",
+                "8A", "8B", "8C", "8D", "8E", "8F", "8G",
+                "9A", "9B", "9C", "9D", "9E", "9F", "9G",
+                "10A", "10B", "10C", "10D", "10E", "10F", "10G",
+                "11A", "11B", "11C", "11D", "11E", "11F", "11G",
+                "12A", "12B", "12C", "12D", "12E", "12F", "12G"
+            ];
+            
+            const passwords = [
+                "A031", "B032", "C033", "D034", "E035", "F036", "G037",
+                "A048", "B049", "C0410", "D0411", "E0412", "F0413", "G0414",
+                "A0515", "B0516", "C0517", "D0518", "E0519", "F0520", "G0521",
+                "A0622", "B0623", "C0624", "D0625", "E0626", "F0627", "G0628",
+                "A0729", "B0730", "C0731", "D0732", "E0733", "F0734", "G0735",
+                "A0836", "B0837", "C0838", "D0839", "E0840", "F0841", "G0842",
+                "A0943", "B0944", "C0945", "D0946", "E0947", "F0948", "G0949",
+                "A1050", "B1051", "C1052", "D1053", "E1054", "F1055", "G1056",
+                "A1157", "B1158", "C1159", "D1160", "E1161", "F1162", "G1163",
+                "A1264", "B1265", "C1266", "D1267", "E1268", "F1269", "G1270"
+            ];
+            
+            // Crear usuarios con datos ficticios de celular y nombre
+            for (let i = 0; i < deptos.length; i++) {
+                users.push({
+                    depto: deptos[i],
+                    celular: "11" + (10000000 + i).toString().substring(0, 6),
+                    password: passwords[i],
+                    name: `Residente ${deptos[i]}`,
+                    isAdmin: false,
+                    isActive: true
+                });
+            }
+        }
+
+        let currentUser = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUsers();
+            
+            // Establecer fecha mínima y máxima para laundry
+            const today = new Date();
+            const maxDate = new Date();
+            maxDate.setDate(today.getDate() + 20);
+            
+            const todayStr = today.toISOString().split('T')[0];
+            const maxDateStr = maxDate.toISOString().split('T')[0];
+            
+            document.getElementById('laundryDate').min = todayStr;
+            document.getElementById('laundryDate').max = maxDateStr;
+            document.getElementById('sumDate').min = todayStr;
+            document.getElementById('sumDate').max = maxDateStr;
+            
+            // Llenar años en el selector de administrador
+            const yearSelect = document.getElementById('adminYear');
+            const currentYear = new Date().getFullYear();
+            for (let i = currentYear - 2; i <= currentYear + 1; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                if (i === currentYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+
+            // Cargar horarios para laundry
+            loadLaundryTimes();
+        });
+
+        // Funciones de navegación
+        function showWelcomePage() {
+            document.getElementById('welcomePage').classList.remove('hidden');
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminLoginPage').classList.add('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+        }
+
+        function showLoginPage() {
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('adminLoginPage').classList.add('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        function showAdminLogin() {
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminLoginPage').classList.remove('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('adminLoginForm').reset();
+            document.getElementById('adminLoginError').classList.add('hidden');
+        }
+
+        function showUserDashboard() {
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminLoginPage').classList.add('hidden');
+            document.getElementById('userDashboard').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userDept').textContent = currentUser.depto;
+            
+            // Mostrar la sección SUM por defecto
+            showSection('sum');
+            
+            // Cargar reservas del usuario
+            loadUserReservations();
+            
+            // Cargar horarios disponibles para SUM
+            validateSUMDate();
+            
+            // Cargar horarios para laundry
+            loadLaundryTimes();
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminLoginPage').classList.add('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            
+            // Mostrar la sección de reservas por defecto
+            showAdminSection('reservations');
+            
+            // Cargar reservas y usuarios
+            loadAdminReservations();
+            loadAdminUsers();
+        }
+
+        function showSection(section) {
+            document.getElementById('sumSection').classList.add('hidden');
+            document.getElementById('laundrySection').classList.add('hidden');
+            document.getElementById('reservationsSection').classList.add('hidden');
+            
+            document.getElementById('sumTab').classList.remove('border-blue-500', 'text-blue-600');
+            document.getElementById('sumTab').classList.add('border-transparent', 'text-gray-500');
+            document.getElementById('laundryTab').classList.remove('border-blue-500', 'text-blue-600');
+            document.getElementById('laundryTab').classList.add('border-transparent', 'text-gray-500');
+            document.getElementById('reservationsTab').classList.remove('border-blue-500', 'text-blue-600');
+            document.getElementById('reservationsTab').classList.add('border-transparent', 'text-gray-500');
+            
+            if (section === 'sum') {
+                document.getElementById('sumSection').classList.remove('hidden');
+                document.getElementById('sumTab').classList.remove('border-transparent', 'text-gray-500');
+                document.getElementById('sumTab').classList.add('border-blue-500', 'text-blue-600');
+            } else if (section === 'laundry') {
+                document.getElementById('laundrySection').classList.remove('hidden');
+                document.getElementById('laundryTab').classList.remove('border-transparent', 'text-gray-500');
+                document.getElementById('laundryTab').classList.add('border-blue-500', 'text-blue-600');
+            } else if (section === 'reservations') {
+                document.getElementById('reservationsSection').classList.remove('hidden');
+                document.getElementById('reservationsTab').classList.remove('border-transparent', 'text-gray-500');
+                document.getElementById('reservationsTab').classList.add('border-blue-500', 'text-blue-600');
+            }
+        }
+
+        function showAdminSection(section) {
+            document.getElementById('adminReservationsSection').classList.add('hidden');
+            document.getElementById('adminUsersSection').classList.add('hidden');
+            
+            document.getElementById('adminReservationsTab').classList.remove('border-blue-500', 'text-blue-600');
+            document.getElementById('adminReservationsTab').classList.add('border-transparent', 'text-gray-500');
+            document.getElementById('adminUsersTab').classList.remove('border-blue-500', 'text-blue-600');
+            document.getElementById('adminUsersTab').classList.add('border-transparent', 'text-gray-500');
+            
+            if (section === 'reservations') {
+                document.getElementById('adminReservationsSection').classList.remove('hidden');
+                document.getElementById('adminReservationsTab').classList.remove('border-transparent', 'text-gray-500');
+                document.getElementById('adminReservationsTab').classList.add('border-blue-500', 'text-blue-600');
+            } else if (section === 'users') {
+                document.getElementById('adminUsersSection').classList.remove('hidden');
+                document.getElementById('adminUsersTab').classList.remove('border-transparent', 'text-gray-500');
+                document.getElementById('adminUsersTab').classList.add('border-blue-500', 'text-blue-600');
+            }
+        }
+
+        // Funciones de autenticación
+        function login(event) {
+            event.preventDefault();
+            
+            const depto = document.getElementById('depto').value;
+            const password = document.getElementById('password').value;
+            
+            const user = users.find(u => u.depto === depto && u.password === password);
+            
+            if (user) {
+                if (!user.isActive) {
+                    document.getElementById('loginError').textContent = 'Su cuenta está pausada. Contacte al administrador.';
+                    document.getElementById('loginError').classList.remove('hidden');
+                    return;
+                }
+                
+                currentUser = user;
+                showUserDashboard();
+            } else {
+                document.getElementById('loginError').textContent = 'Credenciales inválidas. Por favor, verifique sus datos.';
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function adminLogin(event) {
+            event.preventDefault();
+            
+            const adminUser = document.getElementById('adminUser').value;
+            const adminPassword = document.getElementById('adminPassword').value;
+            
+            if (adminUser === 'AdminTG' && adminPassword === '01AdminTG') {
+                // Crear usuario administrador si no existe
+                let admin = users.find(u => u.depto === 'Admin');
+                if (!admin) {
+                    admin = {
+                        depto: 'Admin',
+                        celular: '0000000000',
+                        password: '01AdminTG',
+                        name: 'Administrador',
+                        isAdmin: true,
+                        isActive: true
+                    };
+                    users.push(admin);
+                }
+                
+                currentUser = admin;
+                showAdminDashboard();
+            } else {
+                document.getElementById('adminLoginError').textContent = 'Credenciales de administrador inválidas.';
+                document.getElementById('adminLoginError').classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            showWelcomePage();
+        }
+
+        // Funciones de reservas SUM
+        function validateSUMDate() {
+            const dateInput = document.getElementById('sumDate').value;
+            if (!dateInput) return;
+            
+            // Verificar si la fecha es navidad o año nuevo
+            const selectedDate = new Date(dateInput);
+            const month = selectedDate.getMonth();
+            const day = selectedDate.getDate();
+            
+            if ((month === 11 && day === 25) || (month === 0 && day === 1)) {
+                const messageDiv = document.getElementById('sumMessage');
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'Las fechas de Navidad (25 de diciembre) y Año Nuevo (1 de enero) no están disponibles para reservar.';
+                messageDiv.classList.remove('hidden');
+                document.getElementById('sumTime').innerHTML = '<option value="">Seleccionar horario</option>';
+                return;
+            }
+            
+            const dayOfWeek = selectedDate.getDay(); // 0 = domingo, 1 = lunes, ..., 6 = sábado
+            
+            const timeSelect = document.getElementById('sumTime');
+            timeSelect.innerHTML = '<option value="">Seleccionar horario</option>';
+            
+            // Definir horarios según el día
+            let timeOptions = [];
+            if (dayOfWeek >= 0 && dayOfWeek <= 4) { // Domingo a Jueves
+                timeOptions = [
+                    '09:00-17:00',
+                    '18:00-24:00'
+                ];
+            } else { // Viernes y Sábado
+                timeOptions = [
+                    '09:00-17:00',
+                    '18:00-03:00'
+                ];
+            }
+            
+            timeOptions.forEach(time => {
+                const option = document.createElement('option');
+                option.value = time;
+                option.textContent = time;
+                timeSelect.appendChild(option);
+            });
+            
+            // Limpiar mensaje de disponibilidad
+            const messageDiv = document.getElementById('sumMessage');
+            messageDiv.classList.add('hidden');
+        }
+
+        function checkSUMAvailability() {
+            const date = document.getElementById('sumDate').value;
+            const time = document.getElementById('sumTime').value;
+            const messageDiv = document.getElementById('sumMessage');
+            
+            if (!date || !time) {
+                messageDiv.classList.add('hidden');
+                return;
+            }
+            
+            // Verificar si la fecha es navidad o año nuevo
+            const selectedDate = new Date(date);
+            const month = selectedDate.getMonth();
+            const day = selectedDate.getDate();
+            
+            if ((month === 11 && day === 25) || (month === 0 && day === 1)) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'Las fechas de Navidad (25 de diciembre) y Año Nuevo (1 de enero) no están disponibles para reservar.';
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Verificar si ya existe una reserva para esta fecha y horario
+            const existingReservation = reservations.find(r => 
+                r.type === 'sum' && 
+                r.date === date && 
+                r.time === time
+            );
+            
+            messageDiv.classList.remove('hidden');
+            
+            if (existingReservation) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = `Lo sentimos, el horario ${time} del ${formatDate(date)} ya está reservado. Por favor, seleccione otro horario.`;
+            } else {
+                messageDiv.className = 'success-message';
+                messageDiv.textContent = `El horario ${time} del ${formatDate(date)} está disponible para reservar.`;
+            }
+        }
+
+        function reserveSUM() {
+            const date = document.getElementById('sumDate').value;
+            const time = document.getElementById('sumTime').value;
+            const grill = document.getElementById('grill').checked;
+            const termsAccepted = document.getElementById('sumTerms').checked;
+            const messageDiv = document.getElementById('sumMessage');
+            
+            if (!date || !time) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'Por favor, complete todos los campos';
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Verificar si la fecha es navidad o año nuevo
+            const selectedDate = new Date(date);
+            const month = selectedDate.getMonth();
+            const day = selectedDate.getDate();
+            
+            if ((month === 11 && day === 25) || (month === 0 && day === 1)) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'Las fechas de Navidad (25 de diciembre) y Año Nuevo (1 de enero) no están disponibles para reservar.';
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            if (!termsAccepted) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'Debe aceptar los términos y condiciones para realizar la reserva.';
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Verificar si ya existe una reserva para esta fecha y horario
+            const existingReservation = reservations.find(r => 
+                r.type === 'sum' && 
+                r.date === date && 
+                r.time === time
+            );
+            
+            if (existingReservation) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = `Lo sentimos, el horario ${time} del ${formatDate(date)} ya está reservado.`;
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Crear nueva reserva
+            const newReservation = {
+                id: reservations.length + 1,
+                depto: currentUser.depto,
+                type: 'sum',
+                date: date,
+                time: time,
+                grill: grill,
+                createdAt: new Date().toISOString()
+            };
+            
+            reservations.push(newReservation);
+            
+            messageDiv.className = 'success-message';
+            messageDiv.textContent = `Reserva de SUM realizada con éxito para el ${formatDate(date)} en el horario ${time}.`;
+            messageDiv.classList.remove('hidden');
+            
+            // Limpiar formulario
+            document.getElementById('sumDate').value = '';
+            document.getElementById('sumTime').innerHTML = '<option value="">Seleccionar horario</option>';
+            document.getElementById('grill').checked = false;
+            document.getElementById('sumTerms').checked = false;
+            
+            // Actualizar lista de reservas
+            loadUserReservations();
+        }
+
+        // Funciones de reservas Laundry
+        function loadLaundryTimes() {
+            const timeSelect = document.getElementById('laundryTime');
+            timeSelect.innerHTML = '<option value="">Seleccionar hora</option>';
+            
+            // Generar opciones de hora desde 7:00 hasta 20:00
+            for (let hour = 7; hour <= 20; hour++) {
+                const time = hour.toString().padStart(2, '0') + ':00';
+                const option = document.createElement('option');
+                option.value = time;
+                option.textContent = time;
+                timeSelect.appendChild(option);
+            }
+        }
+
+        function checkLaundryAvailability() {
+            const date = document.getElementById('laundryDate').value;
+            const time = document.getElementById('laundryTime').value;
+            const machine = document.querySelector('input[name="laundryMachine"]:checked');
+            const messageDiv = document.getElementById('laundryMessage');
+            
+            if (!date || !time || !machine) {
+                messageDiv.classList.add('hidden');
+                return;
+            }
+            
+            // Verificar si ya existe una reserva para esta fecha, hora y máquina
+            const existingReservation = reservations.find(r => 
+                r.type === 'laundry' && 
+                r.date === date && 
+                r.time === time && 
+                r.machine === machine.value
+            );
+            
+            messageDiv.classList.remove('hidden');
+            
+            if (existingReservation) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = `Lo sentimos, la ${machine.value === 'washer' ? 'lavadora' : 'secadora'} ya está reservada para el ${formatDate(date)} a las ${time}. Por favor, seleccione otro horario.`;
+            } else {
+                messageDiv.className = 'success-message';
+                messageDiv.textContent = `La ${machine.value === 'washer' ? 'lavadora' : 'secadora'} está disponible para el ${formatDate(date)} a las ${time}.`;
+            }
+        }
+
+        function reserveLaundry() {
+            const date = document.getElementById('laundryDate').value;
+            const time = document.getElementById('laundryTime').value;
+            const machine = document.querySelector('input[name="laundryMachine"]:checked');
+            const messageDiv = document.getElementById('laundryMessage');
+            
+            if (!date || !time || !machine) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'Por favor, complete todos los campos';
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Verificar si ya existe una reserva para esta fecha, hora y máquina
+            const existingReservation = reservations.find(r => 
+                r.type === 'laundry' && 
+                r.date === date && 
+                r.time === time && 
+                r.machine === machine.value
+            );
+            
+            if (existingReservation) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = `Lo sentimos, la ${machine.value === 'washer' ? 'lavadora' : 'secadora'} ya está reservada para el ${formatDate(date)} a las ${time}.`;
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Crear nueva reserva
+            const newReservation = {
+                id: reservations.length + 1,
+                depto: currentUser.depto,
+                type: 'laundry',
+                date: date,
+                time: time,
+                machine: machine.value,
+                createdAt: new Date().toISOString()
+            };
+            
+            reservations.push(newReservation);
+            
+            messageDiv.className = 'success-message';
+            messageDiv.textContent = `Reserva de ${machine.value === 'washer' ? 'lavadora' : 'secadora'} realizada con éxito para el ${formatDate(date)} a las ${time}.`;
+            messageDiv.classList.remove('hidden');
+            
+            // Limpiar formulario
+            document.getElementById('laundryDate').value = '';
+            document.getElementById('laundryTime').value = '';
+            document.querySelectorAll('input[name="laundryMachine"]').forEach(radio => radio.checked = false);
+            
+            // Actualizar lista de reservas
+            loadUserReservations();
+        }
+
+        // Funciones de gestión de reservas
+        function loadUserReservations() {
+            const reservationsList = document.getElementById('reservationsList');
+            reservationsList.innerHTML = '';
+            
+            const userReservations = reservations.filter(r => r.depto === currentUser.depto)
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            if (userReservations.length === 0) {
+                reservationsList.innerHTML = '<p class="text-gray-500">No tiene reservas activas.</p>';
+                return;
+            }
+            
+            userReservations.forEach(reservation => {
+                const reservationDiv = document.createElement('div');
+                reservationDiv.className = 'border border-gray-200 rounded-lg p-4 bg-gray-50';
+                
+                let content = '';
+                if (reservation.type === 'sum') {
+                    content = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Reserva de SUM</h4>
+                                <p class="text-gray-600">Fecha: ${formatDate(reservation.date)}</p>
+                                <p class="text-gray-600">Horario: ${reservation.time}</p>
+                                <p class="text-gray-600">Parrilla: ${reservation.grill ? 'Sí' : 'No'}</p>
+                            </div>
+                            <button onclick="cancelReservation(${reservation.id})" class="text-red-500 hover:text-red-700 font-medium text-sm">
+                                Cancelar
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    content = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Reserva de Laundry</h4>
+                                <p class="text-gray-600">Fecha: ${formatDate(reservation.date)}</p>
+                                <p class="text-gray-600">Hora: ${reservation.time}</p>
+                                <p class="text-gray-600">Máquina: ${reservation.machine === 'washer' ? 'Lavadora' : 'Secadora'}</p>
+                            </div>
+                            <button onclick="cancelReservation(${reservation.id})" class="text-red-500 hover:text-red-700 font-medium text-sm">
+                                Cancelar
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                reservationDiv.innerHTML = content;
+                reservationsList.appendChild(reservationDiv);
+            });
+        }
+
+        function cancelReservation(reservationId) {
+            if (confirm('¿Está seguro que desea cancelar esta reserva?')) {
+                reservations = reservations.filter(r => r.id !== reservationId);
+                loadUserReservations();
+                loadAdminReservations(); // Actualizar también en la vista de admin
+                alert('Reserva cancelada con éxito');
+            }
+        }
+
+        // Funciones de administrador
+        function loadAdminReservations() {
+            const month = document.getElementById('adminMonth').value;
+            const year = document.getElementById('adminYear').value;
+            const type = document.getElementById('reservationType').value;
+            
+            const startDate = new Date(year, month, 1);
+            const endDate = new Date(year, parseInt(month) + 1, 0); // último día del mes
+            
+            let filteredReservations = reservations.filter(r => {
+                const reservationDate = new Date(r.date);
+                return reservationDate >= startDate && reservationDate <= endDate;
+            });
+            
+            if (type !== 'all') {
+                filteredReservations = filteredReservations.filter(r => r.type === type);
+            }
+            
+            const adminReservationsList = document.getElementById('adminReservationsList');
+            adminReservationsList.innerHTML = '';
+            
+            if (filteredReservations.length === 0) {
+                adminReservationsList.innerHTML = '<p class="text-gray-500">No hay reservas para este período.</p>';
+                return;
+            }
+            
+            // Agrupar por fecha
+            const reservationsByDate = {};
+            filteredReservations.forEach(r => {
+                if (!reservationsByDate[r.date]) {
+                    reservationsByDate[r.date] = [];
+                }
+                reservationsByDate[r.date].push(r);
+            });
+            
+            // Ordenar fechas
+            const sortedDates = Object.keys(reservationsByDate).sort();
+            
+            sortedDates.forEach(date => {
+                const dateDiv = document.createElement('div');
+                dateDiv.className = 'border border-gray-200 rounded-lg p-4 mb-4';
+                
+                const dateHeader = document.createElement('h4');
+                dateHeader.className = 'font-semibold text-gray-800 mb-3';
+                dateHeader.textContent = formatDate(date);
+                dateDiv.appendChild(dateHeader);
+                
+                const reservationsForDate = reservationsByDate[date];
+                reservationsForDate.forEach(reservation => {
+                    const reservationItem = document.createElement('div');
+                    reservationItem.className = 'flex justify-between items-start py-2 border-t border-gray-100 first:border-t-0';
+                    
+                    let content = '';
+                    if (reservation.type === 'sum') {
+                        content = `
+                            <div>
+                                <p class="font-medium text-gray-800">SUM - Depto ${reservation.depto}</p>
+                                <p class="text-gray-600 text-sm">Horario: ${reservation.time}</p>
+                                <p class="text-gray-600 text-sm">Parrilla: ${reservation.grill ? 'Sí' : 'No'}</p>
+                            </div>
+                            <button onclick="adminCancelReservation(${reservation.id})" class="text-red-500 hover:text-red-700 font-medium text-sm">
+                                Cancelar
+                            </button>
+                        `;
+                    } else {
+                        content = `
+                            <div>
+                                <p class="font-medium text-gray-800">Laundry - Depto ${reservation.depto}</p>
+                                <p class="text-gray-600 text-sm">Hora: ${reservation.time}</p>
+                                <p class="text-gray-600 text-sm">Máquina: ${reservation.machine === 'washer' ? 'Lavadora' : 'Secadora'}</p>
+                            </div>
+                            <button onclick="adminCancelReservation(${reservation.id})" class="text-red-500 hover:text-red-700 font-medium text-sm">
+                                Cancelar
+                            </button>
+                        `;
+                    }
+                    
+                    reservationItem.innerHTML = content;
+                    dateDiv.appendChild(reservationItem);
+                });
+                
+                adminReservationsList.appendChild(dateDiv);
+            });
+        }
+
+        function adminCancelReservation(reservationId) {
+            if (confirm('¿Está seguro que desea cancelar esta reserva?')) {
+                reservations = reservations.filter(r => r.id !== reservationId);
+                loadAdminReservations();
+                loadUserReservations(); // Actualizar también en la vista de usuario
+                alert('Reserva cancelada con éxito');
+            }
+        }
+
+        function loadAdminUsers() {
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = '';
+            
+            users.forEach(user => {
+                // No mostrar al usuario administrador en la lista
+                if (user.depto === 'Admin') return;
+                
+                const userDiv = document.createElement('div');
+                userDiv.className = `border border-gray-200 rounded-lg p-4 bg-gray-50 ${user.isActive ? '' : 'disabled-user'}`;
+                
+                const statusButton = user.isActive ? 
+                    `<button onclick="toggleUserStatus('${user.depto}')" class="bg-red-500 text-white font-semibold py-1 px-3 rounded text-sm hover:bg-red-600 transition-colors duration-300">
+                        Pausar
+                    </button>` :
+                    `<button onclick="toggleUserStatus('${user.depto}')" class="bg-green-500 text-white font-semibold py-1 px-3 rounded text-sm hover:bg-green-600 transition-colors duration-300">
+                        Activar
+                    </button>`;
+                
+                const content = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${user.name}</h4>
+                            <p class="text-gray-600">Departamento: ${user.depto}</p>
+                            <p class="text-gray-600">Celular: ${user.celular}</p>
+                            <p class="text-sm font-medium ${user.isActive ? 'text-green-600' : 'text-red-600'}">
+                                Estado: ${user.isActive ? 'Activo' : 'Pausado'}
+                            </p>
+                        </div>
+                        <div class="flex space-x-2">
+                            ${statusButton}
+                            <button onclick="deleteUser('${user.depto}')" class="bg-red-100 text-red-700 hover:bg-red-200 font-medium text-sm py-1 px-3 rounded transition-colors duration-300">
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                userDiv.innerHTML = content;
+                usersList.appendChild(userDiv);
+            });
+        }
+
+        function toggleUserStatus(depto) {
+            const user = users.find(u => u.depto === depto);
+            if (user) {
+                user.isActive = !user.isActive;
+                loadAdminUsers();
+                alert(`Usuario ${user.depto} ${user.isActive ? 'activado' : 'pausado'} con éxito`);
+            }
+        }
+
+        function showAddUserForm() {
+            document.getElementById('addUserForm').classList.remove('hidden');
+            document.getElementById('newUserForm').reset();
+        }
+
+        function hideAddUserForm() {
+            document.getElementById('addUserForm').classList.add('hidden');
+        }
+
+        function addUser(event) {
+            event.preventDefault();
+            
+            const depto = document.getElementById('newDepto').value;
+            const celular = document.getElementById('newCelular').value;
+            const password = document.getElementById('newPassword').value;
+            const name = document.getElementById('newName').value;
+            
+            // Verificar si el departamento ya existe
+            const existingUser = users.find(u => u.depto === depto);
+            if (existingUser) {
+                alert('Ya existe un usuario con este número de departamento');
+                return;
+            }
+            
+            // Crear nuevo usuario
+            const newUser = {
+                depto: depto,
+                celular: celular || "1100000000", // Valor por defecto si no se proporciona
+                password: password,
+                name: name,
+                isAdmin: false,
+                isActive: true
+            };
+            
+            users.push(newUser);
+            hideAddUserForm();
+            loadAdminUsers();
+            alert('Usuario agregado con éxito');
+        }
+
+        function deleteUser(depto) {
+            if (confirm('¿Está seguro que desea eliminar este usuario? Esta acción no se puede deshacer.')) {
+                users = users.filter(u => u.depto !== depto);
+                reservations = reservations.filter(r => r.depto !== depto);
+                loadAdminUsers();
+                loadAdminReservations();
+                alert('Usuario eliminado con éxito');
+            }
+        }
+
+        // Funciones auxiliares
+        function formatDate(dateString) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+    </script>
+</body>
+</html>
